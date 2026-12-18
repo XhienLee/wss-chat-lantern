@@ -1,5 +1,7 @@
 # Lantern
 
+[![tests](https://github.com/XhienLee/wss-chat-lantern/actions/workflows/tests.yml/badge.svg)](https://github.com/XhienLee/wss-chat-lantern/actions/workflows/tests.yml)
+
 An open, text-only chat network. Anyone can show up, pick a username, get a token and start talking: to a random stranger one to one, or in public rooms. It runs in a browser or from the command line, and both speak the same WebSocket protocol.
 
 ![Lantern in the dark theme: a private chat with a stranger](docs/screenshot.png)
