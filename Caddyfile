@@ -1,0 +1,5 @@
+{$DOMAIN} {
+	encode zstd gzip
+	# Caddy gets the certificate and upgrades WebSocket connections on its own.
+	reverse_proxy app:8765
+}

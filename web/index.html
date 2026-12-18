@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0C2431">
+<title>Lantern</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='6' y='2' width='10' height='3' rx='1.5' fill='%23E8F4F2'/%3E%3Crect x='4' y='5' width='14' height='14' rx='4' fill='%234FD1C5'/%3E%3Crect x='8' y='9' width='6' height='6' rx='3' fill='%23E8FFFB'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+
+<svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="logo" viewBox="0 0 22 22">
+    <rect x="6" y="2" width="10" height="3" rx="1.5" fill="currentColor"/>
+    <rect x="4" y="5" width="14" height="14" rx="4" fill="var(--accent)"/>
+    <rect x="8" y="9" width="6" height="6" rx="3" fill="var(--logo-core)"/>
+  </symbol>
+  <symbol id="plus" viewBox="0 0 20 20">
+    <path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="sun" viewBox="0 0 20 20">
+    <circle cx="10" cy="10" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="moon" viewBox="0 0 20 20">
+    <path d="M16.5 11.8A6.8 6.8 0 0 1 8.2 3.5a6.8 6.8 0 1 0 8.3 8.3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="send" viewBox="0 0 20 20">
+    <path d="M3 10h13M11 4.5 16.5 10 11 15.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>
+
+<!-- Waiting for the server -->
+<section id="screen-connecting" class="center" hidden>
+  <div class="brand"><svg class="logo"><use href="#logo"/></svg><span>Lantern</span></div>
+  <button class="icon-btn theme-btn corner" type="button" aria-label="Switch between light and dark theme" title="Switch theme"><svg class="i-sun" width="20" height="20"><use href="#sun"/></svg><svg class="i-moon" width="20" height="20"><use href="#moon"/></svg></button>
+  <p id="connecting-text" class="lede" role="status">Connecting</p>
+</section>
+
+<!-- No token in storage: pick a name -->
+<section id="screen-register" class="center" hidden>
+  <div class="brand"><svg class="logo"><use href="#logo"/></svg><span>Lantern</span></div>
+  <button class="icon-btn theme-btn corner" type="button" aria-label="Switch between light and dark theme" title="Switch theme"><svg class="i-sun" width="20" height="20"><use href="#sun"/></svg><svg class="i-moon" width="20" height="20"><use href="#moon"/></svg></button>
+  <div class="intro">
+    <h1>Talk to someone new</h1>
+    <p class="lede">Text only. Pick a name, get a token, and you are in. No email, no password.</p>
+    <p id="online-line" class="online-line" hidden></p>
+  </div>
+  <form id="register-form" class="panel" novalidate>
+    <div class="field">
+      <label for="reg-name">Choose a username</label>
+      <input id="reg-name" name="name" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" placeholder="river_9" aria-describedby="reg-hint">
+      <span id="reg-hint" class="hint" aria-live="polite">3 to 20 characters: letters, numbers, _ and -</span>
+    </div>
+    <div class="field" id="code-field" hidden>
+      <label for="reg-code">Invite code</label>
+      <input id="reg-code" name="code" type="text" autocomplete="off" placeholder="Ask whoever runs this server">
+    </div>
+    <div id="reg-error" class="alert" role="alert" hidden></div>
+    <button id="reg-submit" class="btn primary" type="submit">Get my token</button>
+  </form>
+</section>
+
+<!-- Token shown once -->
+<section id="screen-token" class="center" hidden>
+  <div class="brand"><svg class="logo"><use href="#logo"/></svg><span>Lantern</span></div>
+  <button class="icon-btn theme-btn corner" type="button" aria-label="Switch between light and dark theme" title="Switch theme"><svg class="i-sun" width="20" height="20"><use href="#sun"/></svg><svg class="i-moon" width="20" height="20"><use href="#moon"/></svg></button>
+  <div class="intro">
+    <h1 id="token-title">Save your token</h1>
+    <p class="lede">This token is your login. It is shown once and we keep only a scrambled copy, so lose it and the name is gone.</p>
+  </div>
+  <div class="panel wide">
+    <div class="token-row">
+      <code id="token-value" class="code"></code>
+      <button id="token-copy" class="btn outline small" type="button">Copy</button>
+    </div>
+    <div class="stack-sm">
+      <div class="label-text">Or use it from a terminal</div>
+      <code id="token-cmd" class="code small"></code>
+    </div>
+    <label class="check" for="token-saved">
+      <input id="token-saved" type="checkbox">
+      <span>I saved my token somewhere safe</span>
+    </label>
+    <button id="token-open" class="btn primary" type="button" disabled>Start chatting</button>
+  </div>
+</section>
+
+<!-- The app -->
+<section id="screen-chat" class="chat" hidden>
+  <aside class="side">
+    <div class="side-top">
+      <div class="side-row">
+        <div class="brand"><svg class="logo"><use href="#logo"/></svg><span>Lantern</span></div>
+        <button class="icon-btn theme-btn" type="button" aria-label="Switch between light and dark theme" title="Switch theme"><svg class="i-sun" width="20" height="20"><use href="#sun"/></svg><svg class="i-moon" width="20" height="20"><use href="#moon"/></svg></button>
+      </div>
+      <div class="me"><span id="me-name"></span><span class="you">you</span></div>
+    </div>
+
+    <nav class="nav" aria-label="Conversations">
+      <ul id="stranger-list" class="nav-list"></ul>
+      <div class="side-head">
+        <span>Rooms</span>
+        <button id="room-add" class="icon-btn" type="button" aria-label="New room" aria-expanded="false" aria-controls="room-form">
+          <svg width="18" height="18"><use href="#plus"/></svg>
+        </button>
+      </div>
+      <form id="room-form" class="room-form" hidden novalidate>
+        <label for="room-new">Room name</label>
+        <input id="room-new" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="24" placeholder="late-night">
+        <span id="room-error" class="side-error" aria-live="polite"></span>
+        <div class="row">
+          <button class="btn primary small" type="submit">Create</button>
+          <button id="room-cancel" class="btn ghost small" type="button">Cancel</button>
+        </div>
+      </form>
+      <ul id="room-list" class="nav-list"></ul>
+    </nav>
+
+    <div class="side-foot"><span id="online" class="online-line"></span></div>
+  </aside>
+
+  <main class="room">
+    <header class="room-head">
+      <h2 id="room-title"></h2>
+      <div class="head-actions">
+        <span class="status"><span id="status-dot" class="dot"></span><span id="status-text">Connected</span></span>
+        <button id="next" class="btn outline small" type="button" hidden>Next stranger</button>
+        <button id="end" class="btn ghost small" type="button" hidden>End chat</button>
+      </div>
+    </header>
+    <div id="banner" class="banner" role="status" hidden></div>
+
+    <div id="start" class="start" hidden>
+      <h3 id="start-title"></h3>
+      <p id="start-text"></p>
+      <button id="find" class="btn primary" type="button">Find a stranger</button>
+      <button id="cancel" class="btn outline" type="button" hidden>Stop looking</button>
+    </div>
+
+    <div id="log" class="log" role="log" aria-live="polite" aria-label="Messages" tabindex="0">
+      <button id="load-older" class="btn outline small" type="button" hidden>Load earlier messages</button>
+      <ol id="messages" class="messages"></ol>
+      <div id="empty" class="empty" hidden>
+        <h3>Nobody has spoken here yet</h3>
+        <p>Send the first message. Everyone who joins later can read it.</p>
+      </div>
+    </div>
+
+    <div id="again" class="again" hidden>
+      <span>This chat has ended.</span>
+      <button id="again-btn" class="btn primary small" type="button">Find someone else</button>
+    </div>
+
+    <div id="composer" class="composer">
+      <div id="send-error" class="alert" role="alert" hidden></div>
+      <form id="send-form" class="send-form" novalidate>
+        <label for="draft" class="sr">Message</label>
+        <input id="draft" type="text" autocomplete="off" enterkeyhint="send" maxlength="500" placeholder="Message">
+        <span id="count" class="count" hidden></span>
+        <button id="send-btn" class="btn primary send" type="submit" disabled aria-label="Send">
+          <span>Send</span><svg width="18" height="18" aria-hidden="true"><use href="#send"/></svg>
+        </button>
+      </form>
+    </div>
+  </main>
+</section>
+
+</body>
+</html>
